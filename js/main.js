@@ -260,3 +260,23 @@
 	});
 
 }());
+
+// Nasconde i pulsanti scorrendo in giù, li mostra scorrendo in su
+(function () {
+	let lastY = window.scrollY;
+	let lastHeight = document.documentElement.scrollHeight;
+	window.addEventListener('scroll', function () {
+		const y = window.scrollY;
+		const height = document.documentElement.scrollHeight;
+		// se cambia l'altezza della pagina (es. cambio lingua), non è l'utente che scorre
+		if (height !== lastHeight) {
+			lastHeight = height;
+			lastY = y;
+			return;
+		}
+		if (Math.abs(y - lastY) < 5) return; // ignora i micro movimenti
+		const menuOpen = document.querySelector('.fullscreen-menu.active');
+		document.body.classList.toggle('buttons-hidden', y > lastY && y > 60 && !menuOpen);
+		lastY = y;
+	}, { passive: true });
+}());

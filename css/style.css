@@ -1697,7 +1697,8 @@ input[type="text"] {
 }
 
 #fh5co-project-detail {
-  padding-top: 60px;
+  margin-top: 0;
+  padding-top: 90px;
   /* lascia spazio alla navbar */
 }
 
@@ -2081,4 +2082,31 @@ body.dark-mode .glide__bullet--active {
     box-shadow: none !important;
     border: 0 !important;
   }
+}
+
+/* Mobile: tema visibile con il menu aperto, pulsanti nascosti scorrendo in giù */
+@media (max-width: 767px) {
+  #darkModeToggle {
+    z-index: 10001;
+  }
+
+  #topNav .navbar-toggle,
+  #darkModeToggle,
+  #langToggle {
+    transition: transform 0.3s, opacity 0.3s;
+  }
+
+  body.buttons-hidden #topNav .navbar-toggle,
+  body.buttons-hidden #darkModeToggle,
+  body.buttons-hidden #langToggle {
+    transform: translateY(-80px);
+  }
+}
+
+#langToggle {
+  background: #444 !important;
+}
+
+.dark-mode #langToggle {
+  background: #fff !important;
 }
