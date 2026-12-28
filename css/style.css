@@ -2084,10 +2084,22 @@ body.dark-mode .glide__bullet--active {
   }
 }
 
-/* Mobile: tema visibile con il menu aperto, pulsanti nascosti scorrendo in giù */
+/* Mobile: tasti visibili, colori uguali al menu, nascosti scorrendo in giù */
 @media (max-width: 767px) {
   #darkModeToggle {
     z-index: 10001;
+  }
+
+  body #darkModeToggle,
+  body #langToggle {
+    background: #fff !important;
+    border: 1px solid #333 !important;
+  }
+
+  body.dark-mode #darkModeToggle,
+  body.dark-mode #langToggle {
+    background: #333 !important;
+    border-color: #fff !important;
   }
 
   #topNav .navbar-toggle,
