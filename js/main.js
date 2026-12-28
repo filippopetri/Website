@@ -211,12 +211,26 @@
 			glide.mount();
 		}
 
+		// I cloni creati da Glide non entrano nella galleria
+		const originals = [...document.querySelectorAll('.glide__slide:not(.glide__slide--clone) a.glightbox')];
+		if (!originals.length) return;
+
 		const lightbox = GLightbox({
-			selector: '.glightbox',
-			data: false,
+			elements: originals.map(a => ({ href: a.href, type: 'image' })),
 			touchNavigation: true,
 			loop: true
 		});
+
+		let lastLink;
+		glideEl.addEventListener('click', e => {
+			const link = e.target.closest('a.glightbox');
+			if (!link) return;
+			e.preventDefault();
+			lastLink = link;
+			link.blur(); // evita l'avviso aria-hidden
+			lightbox.openAt(originals.findIndex(a => a.href === link.href));
+		});
+		lightbox.on('close', () => lastLink.focus({ preventScroll: true }));
 	});
 
 	// Year 
