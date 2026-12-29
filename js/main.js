@@ -244,10 +244,15 @@
 			link.blur(); // evita l'avviso aria-hidden
 			lightbox.openAt(originals.findIndex(a => a.href === link.href));
 		});
+		let duration;
+		lightbox.on('open', () => {
+			duration = slider.settings.animationDuration;
+			slider.settings.animationDuration = 0;
+		});
+		lightbox.on('slide_changed', () => slider.go(`=${lightbox.getActiveSlideIndex()}`));
 		lightbox.on('close', () => {
-			const index = lightbox.getActiveSlideIndex();
-			slider.go(`=${index}`);
-			originals[index].focus({ preventScroll: true });
+			originals[lightbox.getActiveSlideIndex()].focus({ preventScroll: true });
+			setTimeout(() => { slider.settings.animationDuration = duration; }, 100);
 		});
 	});
 
