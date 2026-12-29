@@ -198,6 +198,7 @@
 
 	window.addEventListener('load', () => {
 		const glideEl = document.querySelector(".glide");
+		let slider;
 		if (glideEl) {
 			const glide = new Glide(glideEl, {
 				type: 'carousel',
@@ -221,6 +222,7 @@
 			});
 
 			glide.mount();
+			slider = glide;
 		}
 
 		// I cloni creati da Glide non entrano nella galleria
@@ -242,7 +244,11 @@
 			link.blur(); // evita l'avviso aria-hidden
 			lightbox.openAt(originals.findIndex(a => a.href === link.href));
 		});
-		lightbox.on('close', () => lastLink.focus({ preventScroll: true }));
+		lightbox.on('close', () => {
+			const index = lightbox.getActiveSlideIndex();
+			slider.go(`=${index}`);
+			originals[index].focus({ preventScroll: true });
+		});
 	});
 
 	// Year 
