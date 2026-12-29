@@ -5,15 +5,17 @@
     // chiave: testo inglese (spazi singoli). valore: testo italiano (può contenere HTML)
     const IT = {
         // menu e parti comuni
-        'Home': 'Home',
+        'About': 'Chi sono',
         'About Me': 'Chi sono',
+        'Resume': 'Curriculum',
         'My Resume': 'Curriculum',
-        'My resume': 'Curriculum',
         'Projects': 'Progetti',
         'Projects:': 'Progetti:',
+        'Gallery': 'Galleria',
         'Project Gallery': 'Galleria',
         'Other Projects': 'Altri progetti',
         'Toggle navigation': 'Apri il menu',
+        'Check out the project on': 'Guarda il progetto su',
         'source code': 'codice sorgente',
         'Template (modified):': 'Template (modificato):',
         'Back to the homepage': 'Torna alla home',
@@ -28,29 +30,23 @@
         'School, university and many personal projects gave me skills in CAD design, PCB making, networking, web development, Arduino and software engineering. I am always keen to learn and improve.':
             `La scuola, l'università e molti progetti personali mi hanno dato competenze in progettazione CAD, realizzazione di PCB, reti, sviluppo web, Arduino e ingegneria del software. Ho sempre voglia di imparare e migliorare.`,
         'Work Experience': 'Esperienze lavorative',
-        'Production Engineer': 'Production Engineer',
         '• 2024 - Present': '• 2024 - oggi',
         '- Amaro (UD) • 2024 - Present': '- Amaro (UD) • 2024 - oggi',
         'Erasmus+ Traineeship': 'Tirocinio Erasmus+',
         'Mechatronics technician': 'Tecnico meccatronico',
         'Education': 'Formazione',
         'Electronic Engineering degree': 'Laurea in Ingegneria elettronica',
-        '• 2017 - 2024': '• 2017 - 2024',
         'Electronic technician graduation': 'Diploma di tecnico elettronico',
         'Certifications': 'Certificazioni',
-        'First Certificate in English (B2)': 'First Certificate in English (B2)',
         'Solidworks course certification': 'Attestato del corso SolidWorks',
         'SolidWorks Course Certificate': 'Attestato del corso SolidWorks',
         'ICDL Certification': 'Certificazione ICDL',
 
         // schede progetto
         'Electronic Engineering thesis': 'Tesi di Ingegneria elettronica',
-        'Electronic engineering thesis': 'Tesi di Ingegneria elettronica',
-        'Electronic Engineering Thesis': 'Tesi di Ingegneria elettronica',
         '3D printed Hexapod robot': 'Robot esapode stampato in 3D',
         '3D printed Quadruped robot': 'Robot quadrupede stampato in 3D',
         'Hexapod robot': 'Robot esapode',
-        'Hexapod Robot': 'Robot esapode',
         'Quadruped robot': 'Robot quadrupede',
         'Full e-commerce web app': 'Web app e-commerce completa',
         'Smart Thermostat': 'Termostato smart',
@@ -65,8 +61,6 @@
         'Power supply from the mains and communication with the heater/boiler.': 'Alimentazione da rete e comunicazione con la caldaia.',
         'Microcontroller programming to manage all smart functionalities.': 'Programmazione del microcontrollore per tutte le funzioni smart.',
         'Design and production of printed circuit boards for complete thermostat control and intelligent display with touch inputs.':
-            'Progettazione e produzione dei circuiti stampati per il controllo del termostato e per il display con comandi touch.',
-        'Design and production of printed circuit boards for complete thermostat control and intelligent display with touch imputs.':
             'Progettazione e produzione dei circuiti stampati per il controllo del termostato e per il display con comandi touch.',
         'Design and creation of a plastic enclosure to house all components.': 'Progettazione e realizzazione del contenitore in plastica per tutti i componenti.',
         'A complete project combining electronics, programming, and mechanical design to deliver a modern, intelligent, and fully connected thermostat.':
@@ -113,7 +107,6 @@
         'The project consists of the creation of a web app for the management of an e-commerce website with user registration, secure login, many db operations, product search functions, categories filters, profile management, recent orders, shopping cart and organization of available objects.':
             'Il progetto è una web app per gestire un sito e-commerce con registrazione utenti, accesso sicuro, operazioni sul database, ricerca prodotti, filtri per categoria, gestione del profilo, ordini recenti, carrello e gestione degli articoli disponibili.',
         'Login/Register': 'Accesso/Registrazione',
-        'About': 'Chi siamo',
         'Technologies used:': 'Tecnologie usate:',
         'Shop': 'Negozio',
         'Homepage': 'Pagina iniziale',
@@ -127,7 +120,6 @@
         'Page Not Found': 'Pagina non trovata',
         'Oops! The page you are looking for does not exist.': 'Ops! La pagina che cerchi non esiste.'
     };
-    IT['Check out the project on'] = 'Guarda il progetto su';
 
     // bandiere in SVG: le emoji delle bandiere non si vedono su Windows
     const FLAG_IT = '<svg viewBox="0 0 3 2" width="24" height="16" aria-hidden="true"><path fill="#009246" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ce2b37" d="M2 0h1v2H2z"/></svg>';
@@ -135,11 +127,13 @@
 
     let undo = [];
 
-    const clean = s => s.replace(/\s+/g, ' ').trim();
+    // spazi singoli e minuscole: una sola voce vale per "My Resume" e "My resume"
+    const clean = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+    const DICT = new Map(Object.entries(IT).map(([en, it]) => [clean(en), it]));
 
     function toItalian() {
         document.querySelectorAll('h1,h2,h3,h4,p,li,a,span,figcaption').forEach(el => {
-            const it = IT[clean(el.textContent)];
+            const it = DICT.get(clean(el.textContent));
             if (!it) return;
             const old = el.innerHTML;
             // non cancellare immagini o icone
@@ -153,8 +147,8 @@
         let node;
         while ((node = walker.nextNode())) {
             const old = node.nodeValue;
-            const it = IT[clean(old)];
-            if (!it || it.includes('<') || it === clean(old)) continue;
+            const it = DICT.get(clean(old));
+            if (!it || it.includes('<')) continue;
             const target = node;
             target.nodeValue = old.match(/^\s*/)[0] + it + old.match(/\s*$/)[0];
             undo.push(() => { target.nodeValue = old; });

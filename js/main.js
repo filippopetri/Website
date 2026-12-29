@@ -96,51 +96,62 @@
 	window.addEventListener('resize', adjustMainPadding);
 
 	var topNavHighlight = function () {
-		const links = document.querySelectorAll('#topNav a');
+		// solo i link del menu in alto che puntano a una sezione della pagina
+		const sections = Array.from(document.querySelectorAll('#topNav ul a[href^="#"]'))
+			.map(link => ({ link, el: document.getElementById(link.getAttribute('href').slice(1)) }))
+			.filter(s => s.el);
+		const links = Array.from(document.querySelectorAll('#topNav ul a'));
+		if (!sections.length) return;
 
-		const sections = Array.from(links).map(link => {
-			const id = link.getAttribute('href').replace('#', '');
-			const el = document.getElementById(id);
-			return { link, el };
-		});
+		let locked = false; // true mentre la pagina scorre dopo un click
+		let timer;
 
-		const navbarEl = document.querySelector('#topNav');
-		const navHeight = navbarEl ? navbarEl.offsetHeight : 0;
-
-		function updateActiveLink() {
-			let scrollPos = window.scrollY || document.documentElement.scrollTop;
-
-			let activeFound = false;
-			sections.forEach(section => {
-				if (!section.el) return;
-				let top = section.el.offsetTop - navHeight;
-				let bottom = top + section.el.offsetHeight;
-
-				if (!activeFound && scrollPos >= top && scrollPos < bottom) {
-					section.link.classList.add('active');
-					activeFound = true;
-				} else {
-					section.link.classList.remove('active');
-				}
-			});
-
-			if (scrollPos < 10) {
-				links.forEach(l => l.classList.remove('active'));
-				if (links[0]) links[0].classList.add('active');
-			}
+		function setActive(active) {
+			links.forEach(l => l.classList.toggle('active', l === active));
 		}
 
-		window.addEventListener('scroll', updateActiveLink);
+		function updateActiveLink() {
+			// linea di riferimento: a un terzo dello schermo
+			const line = window.innerHeight / 3;
+			let active = links[0]; // Home
 
-		links.forEach(link => {
-			link.addEventListener('click', () => {
-				setTimeout(updateActiveLink, 100);
+			sections.forEach(s => {
+				if (s.el.getBoundingClientRect().top <= line) active = s.link;
 			});
-		});
+
+			// in fondo alla pagina vince l'ultima sezione
+			if (window.scrollY > 10 &&
+				window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 5) {
+				active = sections[sections.length - 1].link;
+			}
+
+			setActive(active);
+		}
+
+		function unlockLater() {
+			clearTimeout(timer);
+			timer = setTimeout(() => { locked = false; }, 200);
+		}
+
+		window.addEventListener('scroll', () => {
+			if (locked) unlockLater();
+			else updateActiveLink();
+		}, { passive: true });
+
+		// se l'utente scorre a mano, l'evidenziazione torna a seguirlo
+		['wheel', 'touchstart'].forEach(type =>
+			window.addEventListener(type, () => { locked = false; }, { passive: true }));
+
+		sections.forEach(s => s.link.addEventListener('click', () => {
+			locked = true;
+			setActive(s.link);
+			s.link.blur();
+			unlockLater();
+		}));
 
 		updateActiveLink();
 	};
-
+	
 	var smoothScrollWithOffset = function () {
 		const links = document.querySelectorAll('#topNav a[href^="#"], .fullscreen-menu a[href^="#"]');
 
