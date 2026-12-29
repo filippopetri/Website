@@ -52,9 +52,10 @@
 
 			event.preventDefault();
 
-			$('html, body').animate({
-				scrollTop: $('html').offset().top
-			}, 500, 'easeInOutExpo');
+			$('html').css('scroll-behavior', 'auto');
+			$('html, body').animate({ scrollTop: 0 }, 600, 'easeInOutCubic', function () {
+				$('html').css('scroll-behavior', '');
+			});
 
 			return false;
 		});
@@ -151,7 +152,7 @@
 
 		updateActiveLink();
 	};
-	
+
 	var smoothScrollWithOffset = function () {
 		const links = document.querySelectorAll('#topNav a[href^="#"], .fullscreen-menu a[href^="#"]');
 
